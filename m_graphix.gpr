@@ -1,0 +1,32 @@
+library project M_GraphiX is
+
+   for Languages use ("Ada", "C");
+   for Library_Name use "M_GraphiX";
+   for Source_Dirs use ("src/**");
+   for Object_Dir use "obj";
+   for Library_Dir use "lib";
+   for Library_Kind use "static";
+
+   package Ide is
+      for Documentation_Dir use "doc";
+   end Ide;
+
+   package Compiler is
+      for Switches ("c") use ("-O3", "-fPIC", "-fPIE");
+      for Switches ("ada") use ("-O3");
+   end Compiler;
+
+   package Builder is
+      for Switches ("ada") use ("-s");
+   end Builder;
+
+   package Linker is
+      for Linker_Options use ("-lgdi32");
+   end Linker;
+
+   package Pretty_Printer is
+      for Default_Switches ("ada") use ("-M131");
+   end Pretty_Printer;
+
+end M_GraphiX;
+

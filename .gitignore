@@ -1,0 +1,18 @@
+# Build artifacts
+obj/
+lib/
+bin/
+*.o
+*.ali
+*.a
+*.exe
+
+# Alire working directory and generated configuration
+alire/
+config/
+
+# Generated documentation
+doc/
+
+# Editor/IDE
+.vscode/

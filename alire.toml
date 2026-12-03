@@ -1,0 +1,15 @@
+name = "m_graphix"
+description = "A library with basic graphics functions to support local development"
+version = "0.1.0-dev"
+
+authors = ["Marinko Laban"]
+maintainers = ["Marinko Laban <mlaban@xs4all.nl>"]
+maintainers-logins = ["mlaban64"]
+licenses = "GPL-3.0-or-later"
+website = ""
+tags = []
+
+
+[build-switches]
+release.optimization = ["-O3", "-gnatn", "-flto"]
+development.optimization = ["-O3", "-gnatn", "-flto"]
