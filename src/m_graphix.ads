@@ -76,6 +76,45 @@ package M_GraphiX is
    --<exception>None at this moment</exception>
    --<seealso>GfxLib_SetColor, GfxLib_SetPixel, GfxLib_FlushWindow</seealso>
 
+   procedure Set_Pixel_No_Flush (x, y, r, g, b : in Integer);
+   --<summary>Sets a pixel to a color, by combining calls to the GfxLib_SetColor and GfxLib_SetPixel functions.
+   --It does NOT present the pixel; call GfxLib_FlushWindow when a batch is complete</summary>
+   --<description>Sets a pixel to a color without flushing the window buffer.
+   --This makes it possible to plot a row or a band of pixels and present them with a single GfxLib_FlushWindow</description>
+   --<parameter name="x">The X coordinate of the pixel to be set</parameter>
+   --<parameter name="y">The Y coordinate of the pixel to be set</parameter>
+   --<parameter name="r">The Red component of the color to set the pixel with</parameter>
+   --<parameter name="g">The Green component of the color to set the pixel with</parameter>
+   --<parameter name="b">The Blue component of the color to set the pixel with</parameter>
+   --<exception>None at this moment</exception>
+   --<seealso>GfxLib_FlushWindow</seealso>
+
+   procedure Set_Pixel_With_Buffer_No_Flush (x, y, r, g, b : in Integer);
+   --<summary>Sets a pixel to a color, by combining calls to the GfxLib_SetColor and GfxLib_SetPixel functions.
+   --It also sets the same pixel in the Gfx_Main_Image frame buffer, but does NOT present the pixel</summary>
+   --<description>Sets a pixel to a color and stores it in the frame buffer without flushing the window buffer.
+   --Call GfxLib_FlushWindow when a batch is complete</description>
+   --<parameter name="x">The X coordinate of the pixel to be set</parameter>
+   --<parameter name="y">The Y coordinate of the pixel to be set</parameter>
+   --<parameter name="r">The Red component of the color to set the pixel with</parameter>
+   --<parameter name="g">The Green component of the color to set the pixel with</parameter>
+   --<parameter name="b">The Blue component of the color to set the pixel with</parameter>
+   --<exception>None at this moment</exception>
+   --<seealso>GfxLib_FlushWindow</seealso>
+
+   procedure Set_Pixel_With_Buffer_Radiance_No_Flush (x, y: in Integer; r, g, b: in Float);
+   --<summary>Sets a pixel to a 0.0 .. 1.0 radiance, by combining calls to the GfxLib_SetColor and GfxLib_SetPixel functions.
+   --It also sets the same pixel in the Gfx_Main_Image frame buffer, but does NOT present the pixel</summary>
+   --<description>Sets a pixel to a 0.0 .. 1.0 radiance, clipped to 0 .. 255 and stored in the frame buffer,
+   --without flushing the window buffer. Call GfxLib_FlushWindow when a batch is complete</description>
+   --<parameter name="x">The X coordinate of the pixel to be set</parameter>
+   --<parameter name="y">The Y coordinate of the pixel to be set</parameter>
+   --<parameter name="r">The Red radiance of the pixel to be set</parameter>
+   --<parameter name="g">The Green radiance of the pixel to be set</parameter>
+   --<parameter name="b">The Blue radiance of the pixel to be set</parameter>
+   --<exception>None at this moment</exception>
+   --<seealso>GfxLib_FlushWindow</seealso>
+
    procedure GfxLib_OpenWindow (XRes, YRes : in Integer; Win_Title : String);
    --<summary>Opens the Gfx Window, as defined by the GfxLib_OpenWindow function in gfxlib_win11.c</summary>
    --<description>Opens the Gfx Window, as defined by the GfxLib_OpenWindow function in gfxlib_win11.c.

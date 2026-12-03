@@ -76,6 +76,7 @@ extern int x_click, y_click, button_click;
 /* ---------------------------------------------------------------- */
 
 static HWND      gfxlib_hwnd        = NULL;     /* the window            */
+static HDC       gfxlib_window_dc   = NULL;     /* cached window DC      */
 static HDC       gfxlib_memdc       = NULL;     /* back buffer DC        */
 static HBITMAP   gfxlib_bitmap      = NULL;     /* back buffer bitmap    */
 static HBITMAP   gfxlib_old_bitmap  = NULL;     /* bitmap to restore     */
@@ -90,6 +91,7 @@ static COLORREF  gfxlib_bk          = RGB (0, 0, 0);
 static COLORREF  gfxlib_clear_color = RGB (0, 0, 0);
 
 static HPEN      gfxlib_pen         = NULL;
+static COLORREF  gfxlib_pen_color    = 0xFFFFFFFF; /* color of gfxlib_pen  */
 static HFONT     gfxlib_font        = NULL;
 
 /* Invalidated/never-painted area tracking.  Inclusive pixel coordinates. */
@@ -234,6 +236,7 @@ gfxlib_update_pen (void)
     DeleteObject (gfxlib_pen);
 
   gfxlib_pen = pen;
+  gfxlib_pen_color = gfxlib_fg;
 }
 
 static void
@@ -298,6 +301,11 @@ gfxlib_wndproc (HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
          library becomes inert.  The Ada program keeps running so that it
          can shut down in an orderly fashion. */
       gfxlib_closed = 1;
+      if (gfxlib_window_dc != NULL)
+        {
+          ReleaseDC (hwnd, gfxlib_window_dc);
+          gfxlib_window_dc = NULL;
+        }
       DestroyWindow (hwnd);
       return 0;
 
@@ -535,6 +543,8 @@ gfxlib_openwindow (int width, int height, char *title)
 
   ShowWindow (gfxlib_hwnd, SW_SHOW);
   UpdateWindow (gfxlib_hwnd);   /* forces the initial WM_PAINT blit */
+
+  gfxlib_window_dc = GetDC (gfxlib_hwnd);
 }
 
 void
@@ -543,6 +553,12 @@ gfxlib_closewindow (void)
   if (gfxlib_hwnd != NULL)
     {
       HWND hwnd = gfxlib_hwnd;
+
+      if (gfxlib_window_dc != NULL)
+        {
+          ReleaseDC (hwnd, gfxlib_window_dc);
+          gfxlib_window_dc = NULL;
+        }
 
       gfxlib_hwnd = NULL;
       DestroyWindow (hwnd);
@@ -573,6 +589,7 @@ gfxlib_closewindow (void)
   gfxlib_pixels      = NULL;
   gfxlib_old_bitmap  = NULL;
   gfxlib_font        = NULL;
+  gfxlib_pen_color   = 0xFFFFFFFF;
   gfxlib_dirty_valid = 0;
   gfxlib_ready       = 0;
 }
@@ -611,6 +628,9 @@ gfxlib_drawline (int x1, int y1, int x2, int y2)
 {
   if (!gfxlib_ready || !gfxlib_memdc)
     return;
+
+  if (gfxlib_pen_color != gfxlib_fg)
+    gfxlib_update_pen ();
 
   MoveToEx (gfxlib_memdc, x1, y1, NULL);
   LineTo (gfxlib_memdc, x2, y2);
@@ -658,11 +678,8 @@ gfxlib_setcolor (int red, int green, int blue)
 {
   gfxlib_fg = RGB (red & 0xFF, green & 0xFF, blue & 0xFF);
 
-  if (gfxlib_memdc != NULL)
-    {
-      SetTextColor (gfxlib_memdc, gfxlib_fg);
-      gfxlib_update_pen ();
-    }
+  /* The pen and the text color are created/updated lazily by drawline()
+     and drawstring(); pixel plotting only needs gfxlib_fg. */
 }
 
 void
@@ -760,7 +777,7 @@ gfxlib_flushwindow (void)
     return;
 
   {
-    HDC dc = GetDC (gfxlib_hwnd);
+    HDC dc = gfxlib_window_dc;
 
     if (dc != NULL)
       {
@@ -773,7 +790,6 @@ gfxlib_flushwindow (void)
                 gfxlib_dirty_x0, gfxlib_dirty_y0,
                 SRCCOPY);
 
-        ReleaseDC (gfxlib_hwnd, dc);
         gfxlib_dirty_valid = 0;
       }
   }
