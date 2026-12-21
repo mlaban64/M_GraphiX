@@ -37,6 +37,13 @@ void gfxlib_closewindow (void);
 /* Set a pixel at (x,y) */
 void gfxlib_setpixel (int x, int y);
 
+/* Copy a packed 32-bit image block into the back buffer at (x,y).
+   The pixel format is the DIB layout: low byte blue, then green, red,
+   and the high byte ignored (0xFFRRGGBB as a 32-bit value).  source_stride
+   is the distance in pixels between consecutive rows of pixels. */
+void gfxlib_blit_rgb (int x, int y, int width, int height,
+                      const unsigned int *pixels, int source_stride);
+
 /* Draw a line in the current foreground color */
 void gfxlib_drawline (int x1, int y1, int x2, int y2);
 
@@ -63,6 +70,10 @@ char gfxlib_waitforevent (void);
 
 /* Check to see if an event is waiting. */
 int gfxlib_checkevent_waiting (void);
+
+/* Returns 1 while the window exists and 0 after it has been closed (either
+   by gfxlib_closewindow() or by the user clicking the close button). */
+int gfxlib_window_open (void);
 
 /* Flush all previous output to the window. */
 void gfxlib_flushwindow (void);

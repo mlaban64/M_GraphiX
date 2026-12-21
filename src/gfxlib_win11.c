@@ -624,6 +624,58 @@ gfxlib_setpixel (int x, int y)
 }
 
 void
+gfxlib_blit_rgb (int x, int y, int width, int height,
+                 const unsigned int *pixels, int source_stride)
+{
+  int sx0, sy0, sx1, sy1;
+  int dx, dy, row;
+
+  if (!gfxlib_ready || gfxlib_memdc == NULL || gfxlib_pixels == NULL
+      || pixels == NULL || width <= 0 || height <= 0
+      || source_stride < width)
+    return;
+
+  sx0 = 0;
+  sy0 = 0;
+  sx1 = width;
+  sy1 = height;
+  dx = x;
+  dy = y;
+
+  if (dx < 0)
+    {
+      sx0 = -dx;
+      dx = 0;
+    }
+  if (dy < 0)
+    {
+      sy0 = -dy;
+      dy = 0;
+    }
+  if (dx + (sx1 - sx0) > gfxlib_width)
+    sx1 = sx0 + (gfxlib_width - dx);
+  if (dy + (sy1 - sy0) > gfxlib_height)
+    sy1 = sy0 + (gfxlib_height - dy);
+  if (sx0 >= sx1 || sy0 >= sy1)
+    return;
+
+  for (row = 0; row < sy1 - sy0; row++)
+    {
+      const unsigned int *src
+          = pixels + (size_t) (sy0 + row) * (size_t) source_stride
+            + (size_t) sx0;
+      unsigned char *dst
+          = gfxlib_pixels
+            + (size_t) (dy + row) * (size_t) gfxlib_width * 4
+            + (size_t) dx * 4;
+
+      memcpy (dst, src, (size_t) (sx1 - sx0) * 4);
+    }
+
+  gfxlib_mark_dirty (dx, dy, dx + (sx1 - sx0) - 1, dy + (sy1 - sy0) - 1);
+}
+
+void
 gfxlib_drawline (int x1, int y1, int x2, int y2)
 {
   if (!gfxlib_ready || !gfxlib_memdc)
@@ -754,6 +806,12 @@ gfxlib_waitforevent (void)
 
   /* Window closed, nothing to wait for. */
   return 0;
+}
+
+int
+gfxlib_window_open (void)
+{
+  return gfxlib_ready && gfxlib_hwnd != NULL && !gfxlib_closed;
 }
 
 void
