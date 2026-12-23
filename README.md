@@ -1245,4 +1245,7 @@ against the current source:
 
 ## License
 
-The crate declares `GPL-3.0-or-later` in `alire.toml`.
+This project is licensed under the GNU General Public License, version 3 or
+any later version (`GPL-3.0-or-later`). The full license text is provided in
+the [`LICENSE`](LICENSE) file and the license identifier is also declared in
+`alire.toml`.
